@@ -3,6 +3,19 @@
 # Author: Kristiyan Donchev, CS 193
 # This script is a simple command-line interface for logging aquarium water test readings.
 
+# Data file lives in the current folder
+# .gitignore keeps personal test data out of the repo
+DATA_FILE="readings.csv"
+
+# Appends one reading as a CSV line. Arguments: ph ammonia nitrite nitrate temp
+save_reading() {
+    # Write the header only once, when the file is first created
+    if [ ! -f "$DATA_FILE" ]; then
+        echo "date,ph,ammonia,nitrite,nitrate,temp" > "$DATA_FILE" || return 1
+    fi
+    echo "$(date '+%Y-%m-%d %H:%M'),$1,$2,$3,$4,$5" >> "$DATA_FILE"
+}
+
 # Takes in user input for readings including pH, ammonia, nitrite, nitrate, and temperature.
 add_reading() {
     local ph=$(read_number "pH")
@@ -10,7 +23,11 @@ add_reading() {
     local nitrite=$(read_number "Nitrite (ppm)")
     local nitrate=$(read_number "Nitrate (ppm)")
     local temp=$(read_number "Temperature (F)")
-    echo "You entered: pH=$ph ammonia=$ammonia nitrite=$nitrite nitrate=$nitrate temp=$temp"
+    if save_reading "$ph" "$ammonia" "$nitrite" "$nitrate" "$temp"; then
+        echo "Reading saved to $DATA_FILE."
+    else
+        echo "Error: could not write to $DATA_FILE." >&2
+    fi
 }
 
 # Validates the input by asking for one number and re-asking until it is valid.
