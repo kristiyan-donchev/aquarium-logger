@@ -3,7 +3,12 @@
 # Author: Kristiyan Donchev, CS 193
 
 add_reading() {
-    echo "(add is not built yet)"
+    read -r -p "pH: " ph
+    read -r -p "Ammonia (ppm): " ammonia
+    read -r -p "Nitrite (ppm): " nitrite
+    read -r -p "Nitrate (ppm): " nitrate
+    read -r -p "Temperature (F): " temp
+    echo "You entered: pH=$ph ammonia=$ammonia nitrite=$nitrite nitrate=$nitrate temp=$temp"
 }
 
 view_readings() {
