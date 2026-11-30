@@ -1,14 +1,32 @@
 #!/bin/bash
 # aquarium.sh - Aquarium water test logger
 # Author: Kristiyan Donchev, CS 193
+# This script is a simple command-line interface for logging aquarium water test readings.
 
+# Takes in user input for readings including pH, ammonia, nitrite, nitrate, and temperature.
 add_reading() {
-    read -r -p "pH: " ph
-    read -r -p "Ammonia (ppm): " ammonia
-    read -r -p "Nitrite (ppm): " nitrite
-    read -r -p "Nitrate (ppm): " nitrate
-    read -r -p "Temperature (F): " temp
+    local ph=$(read_number "pH")
+    local ammonia=$(read_number "Ammonia (ppm)")
+    local nitrite=$(read_number "Nitrite (ppm)")
+    local nitrate=$(read_number "Nitrate (ppm)")
+    local temp=$(read_number "Temperature (F)")
     echo "You entered: pH=$ph ammonia=$ammonia nitrite=$nitrite nitrate=$nitrate temp=$temp"
+}
+
+# Validates the input by asking for one number and re-asking until it is valid.
+# Error messages go to stderr (>&2) so they are not captured when the caller
+# uses $(...) to collect the number printed by echo.
+read_number() {
+    local prompt="$1"
+    local value
+    while true; do
+        read -r -p "$prompt: " value || return 1
+        if [[ "$value" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
+            echo "$value"
+            return 0
+        fi
+        echo "Please enter a non-negative number (for example 7.4)." >&2
+    done
 }
 
 view_readings() {
