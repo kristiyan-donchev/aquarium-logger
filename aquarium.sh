@@ -24,7 +24,12 @@ add_reading() {
     local nitrate=$(read_number "Nitrate (ppm)")
     local temp=$(read_number "Temperature (F)")
     if save_reading "$ph" "$ammonia" "$nitrite" "$nitrate" "$temp"; then
-        echo "Reading saved to $DATA_FILE."
+            if save_reading "$ph" "$ammonia" "$nitrite" "$nitrate" "$temp"; then
+                echo "Reading saved to $DATA_FILE."
+                check_readings "$ph" "$ammonia" "$nitrite" "$nitrate" "$temp"
+            else
+                echo "Error: could not write to $DATA_FILE." >&2
+            fi
     else
         echo "Error: could not write to $DATA_FILE." >&2
     fi
@@ -44,6 +49,25 @@ read_number() {
         fi
         echo "Please enter a non-negative number (for example 7.4)." >&2
     done
+}
+
+# Prints a warning when one value is outside its safe range.
+# awk is used because bash cannot compare decimals like 7.4 natively.
+# awk exits 0 when the value is out of range, which makes the if-test true.
+check_value() {
+    local label="$1" value="$2" min="$3" max="$4"
+    if awk -v v="$value" -v lo="$min" -v hi="$max" 'BEGIN { exit !(v < lo || v > hi) }'; then
+        echo "WARNING: $label $value is outside the safe range ($min to $max)."
+    fi
+}
+
+# Checks user readings against general freshwater community tank target ranges.
+check_readings() {
+    check_value "pH" "$1" 6.5 8.0
+    check_value "Ammonia (ppm)" "$2" 0 0.25
+    check_value "Nitrite (ppm)" "$3" 0 0.25
+    check_value "Nitrate (ppm)" "$4" 0 40
+    check_value "Temperature (F)" "$5" 72 82
 }
 
 view_readings() {
