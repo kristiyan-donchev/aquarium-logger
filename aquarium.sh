@@ -79,23 +79,49 @@ view_readings() {
     awk -F, '{ printf "%-17s %-6s %-8s %-8s %-8s %s\n", $1, $2, $3, $4, $5, $6 }' "$DATA_FILE"
 }
 
+# Compares the newest reading with the one before it so slow drifts are visible.
+show_trend() {
+    # The file needs the header plus at least two readings
+    if [ ! -f "$DATA_FILE" ] || [ "$(wc -l < "$DATA_FILE")" -lt 3 ]; then
+        echo "Need at least two readings to show a trend."
+        return
+    fi
+    echo ""
+    # tail -n 2 gives the previous and latest readings; awk compares the two lines.
+    # "+ 0" forces a numeric comparison instead of a text comparison.
+    tail -n 2 "$DATA_FILE" | awk -F, '
+        BEGIN { split("pH ammonia nitrite nitrate temp", names, " ") }
+        NR == 1 { for (i = 1; i <= 5; i++) prev[i] = $(i + 1) + 0 }
+        NR == 2 {
+            for (i = 1; i <= 5; i++) {
+                cur = $(i + 1) + 0
+                if (cur > prev[i]) dir = "rising"
+                else if (cur < prev[i]) dir = "falling"
+                else dir = "steady"
+                printf "%-8s %-6s -> %-6s %s\n", names[i], prev[i], cur, dir
+            }
+        }'
+}
+
 # Displays the main menu and prompts for a choice.
 show_menu() {
     echo ""
     echo "Aquarium Logger"
     echo "  1) add a reading"
     echo "  2) view readings"
-    echo "  3) quit"
+    echo "  3) view trend"
+    echo "  4) quit"
 }
 
 # Main loop: show the menu, read a choice, and call the appropriate function.
 while true; do
     show_menu
     read -r -p "Choose an option: " choice || break
-    case "$choice" in
+        case "$choice" in
         1|add) add_reading ;;
         2|view) view_readings ;;
-        3|quit) echo "Goodbye."; break ;;
-        *) echo "Invalid choice. Enter 1, 2, or 3." ;;
+        3|trend) show_trend ;;
+        4|quit) echo "Goodbye."; break ;;
+        *) echo "Invalid choice. Enter 1, 2, 3, or 4." ;;
     esac
 done
