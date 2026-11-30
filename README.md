@@ -1,43 +1,23 @@
-# Aquarium Logger
-
-A command-line tool, written in Bash, for logging aquarium water test results and
-warning me when a reading is outside a safe range.
-
-## Project Goal
-
-When I test my aquarium water, I only have the numbers from today's test, so I can't
-tell whether ammonia is creeping up or nitrates are building toward a water change.
-This tool saves every test and flags unsafe readings so problems are caught early,
-before they hurt my fish.
-
-## MVP Scope
-
-- Add a reading by entering pH, ammonia, nitrite, nitrate, and temperature
-- Validate input so bad values never reach the data file
-- Save each reading with a date to `readings.csv`
-- Warn when a reading is outside the safe range for a freshwater tank
-- View recent readings as a table
-
-## Future Plans (Schedule)
-
-- Trend graphs showing how each parameter changes over time
-- Water-change reminders based on nitrate levels and the last water change
-- Fish stocking and compatibility checker
-- Saltwater and custom safe ranges
-- Support for multiple tanks
-
-## Tech Stack
-
-- **Language:** Bash
-- **Commands:** `read`, `date`, `awk`, `echo`, `tail`, `column`, `grep`, `sort`
-- **Data storage:** plain CSV file (`readings.csv`)
-- **Version control:** Git and GitHub
-- No external libraries or installs required
-
 ## Setup and Usage
 
-*Coming soon. This section will be filled in as the commands are built.*
+### Requirements
 
-## Docs
+- A Bash shell: macOS Terminal, Linux, or Git Bash / WSL on Windows
+- No extra installs. The script only uses standard tools (`date`, `awk`, `wc`, `head`, `tail`).
 
-Eisenhower Matrix and system diagram go in the `docs/` folder.
+### Run it
+
+```bash
+git clone https://github.com/kristiyan-donchev/aquarium-logger.git
+cd aquarium-logger
+bash aquarium.sh
+```
+
+### Using it
+
+1. Choose `1` to add a reading. Enter pH, ammonia, nitrite, nitrate, and temperature (F). Invalid input is rejected and you are asked again.
+2. The reading is saved to `readings.csv` with a timestamp. If a value is outside the safe freshwater range, you get a warning.
+3. Choose `2` to view your saved readings.
+4. Choose `3` to quit.
+
+`readings.csv` is created automatically the first time you save a reading.
