@@ -70,10 +70,18 @@ check_readings() {
     check_value "Temperature (F)" "$5" 72 82
 }
 
+# Shows the header plus the 10 most recent readings in aligned columns.
 view_readings() {
-    echo "(view is not built yet)"
+    # A missing file and a header-only file both mean nothing is logged yet
+    if [ ! -f "$DATA_FILE" ] || [ "$(wc -l < "$DATA_FILE")" -le 1 ]; then
+        echo "No readings yet. Choose 1 to add one."
+        return
+    fi
+    echo ""
+    awk -F, '{ printf "%-17s %-6s %-8s %-8s %-8s %s\n", $1, $2, $3, $4, $5, $6 }' "$DATA_FILE"
 }
 
+# Displays the main menu and prompts for a choice.
 show_menu() {
     echo ""
     echo "Aquarium Logger"
@@ -82,6 +90,7 @@ show_menu() {
     echo "  3) quit"
 }
 
+# Main loop: show the menu, read a choice, and call the appropriate function.
 while true; do
     show_menu
     read -r -p "Choose an option: " choice || break
