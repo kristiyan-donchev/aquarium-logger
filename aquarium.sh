@@ -18,18 +18,16 @@ save_reading() {
 
 # Takes in user input for readings including pH, ammonia, nitrite, nitrate, and temperature.
 add_reading() {
-    local ph=$(read_number "pH")
-    local ammonia=$(read_number "Ammonia (ppm)")
-    local nitrite=$(read_number "Nitrite (ppm)")
-    local nitrate=$(read_number "Nitrate (ppm)")
-    local temp=$(read_number "Temperature (F)")
+    # Declared separately because "local x=$(cmd)" would hide cmd's exit status
+    local ph ammonia nitrite nitrate temp
+    ph=$(read_number "pH") || return
+    ammonia=$(read_number "Ammonia (ppm)") || return
+    nitrite=$(read_number "Nitrite (ppm)") || return
+    nitrate=$(read_number "Nitrate (ppm)") || return
+    temp=$(read_number "Temperature (F)") || return
     if save_reading "$ph" "$ammonia" "$nitrite" "$nitrate" "$temp"; then
-            if save_reading "$ph" "$ammonia" "$nitrite" "$nitrate" "$temp"; then
-                echo "Reading saved to $DATA_FILE."
-                check_readings "$ph" "$ammonia" "$nitrite" "$nitrate" "$temp"
-            else
-                echo "Error: could not write to $DATA_FILE." >&2
-            fi
+        echo "Reading saved to $DATA_FILE."
+        check_readings "$ph" "$ammonia" "$nitrite" "$nitrate" "$temp"
     else
         echo "Error: could not write to $DATA_FILE." >&2
     fi
@@ -70,7 +68,7 @@ check_readings() {
     check_value "Temperature (F)" "$5" 72 82
 }
 
-# Shows the header plus the 10 most recent readings in aligned columns.
+# Shows every reading in aligned columns.
 view_readings() {
     # A missing file and a header-only file both mean nothing is logged yet
     if [ ! -f "$DATA_FILE" ] || [ "$(wc -l < "$DATA_FILE")" -le 1 ]; then
